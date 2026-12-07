@@ -42,25 +42,25 @@ function generatePNG(width, height, isMaskable = false) {
     rawData[rowStart] = 0; // filter type 0
     for (let x = 0; x < width; x++) {
       const idx = rowStart + 1 + x * 4;
-      // Dark slate background #0f172a
-      let r = 15, g = 23, b = 42, a = 255;
+      // Pure black background #000000
+      let r = 0, g = 0, b = 0, a = 255;
 
       // Inner card with safe zone
       if (x >= pad && x < width - pad && y >= pad && y < height - pad) {
-        r = 30; g = 41; b = 59; // #1e293b
-        // Accent border #0284c7
-        const bWidth = Math.max(2, Math.floor(width * 0.025));
+        r = 0; g = 0; b = 0;
+        // White border #ffffff
+        const bWidth = Math.max(2, Math.floor(width * 0.02));
         if (
           x < pad + bWidth ||
           x >= width - pad - bWidth ||
           y < pad + bWidth ||
           y >= height - pad - bWidth
         ) {
-          r = 2; g = 132; b = 199;
+          r = 255; g = 255; b = 255;
         }
       }
 
-      // Central monogram book bars
+      // Central monogram book bars in pure white #ffffff
       const cx = width / 2;
       const cy = height / 2;
       const boxHalf = width * 0.22;
@@ -73,7 +73,7 @@ function generatePNG(width, height, isMaskable = false) {
           (relY > 0.44 && relY < 0.58 && relX > 0.12 && relX < 0.68) ||
           (relX > 0.68 && relX < 0.86 && relY > 0.44 && relY < 0.9)
         ) {
-          r = 56; g = 189; b = 248; // #38bdf8 sky-400
+          r = 255; g = 255; b = 255;
         }
       }
 

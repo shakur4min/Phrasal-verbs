@@ -1,22 +1,151 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  :root {
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-  }
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Vazirmatn', 'Tahoma', system-ui, sans-serif;
 
-  body {
-    font-family: var(--font-sans);
-  }
+  /* Editorial Calm (Light) */
+  --bg-canvas: #FAF9F6;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F5F4EF;
+  --bg-subtle: #EFECE6;
+  --bg-header: rgba(250, 249, 246, 0.88);
+  --border-hairline: #E7E5E0;
+  --border-strong: #D5D2C9;
+  --text-primary: #141413;
+  --text-secondary: #575550;
+  --text-muted: #84817A;
+  --accent-primary: #18181B;
+  --accent-primary-fg: #FAF9F6;
+  --accent-muted: #465492;
+  --accent-muted-soft: rgba(70, 84, 146, 0.1);
+  --status-mastered: #15803D;
+  --status-mastered-soft: rgba(21, 128, 61, 0.11);
+  --status-learning: #B45309;
+  --status-learning-soft: rgba(180, 83, 9, 0.11);
+  --status-new: #C4C0B7;
+  --status-bookmark: #B45309;
+  --danger: #B91C1C;
+  --danger-soft: rgba(185, 28, 28, 0.09);
+  --scrim: rgba(20, 20, 19, 0.36);
+  color-scheme: light;
+}
 
-  h1, h2, .font-display {
-    font-family: var(--font-display);
-  }
+html.dark {
+  /* Obsidian Minimal (Dark) */
+  --bg-canvas: #09090B;
+  --bg-surface: #121215;
+  --bg-surface-hover: #18181D;
+  --bg-subtle: #1B1B20;
+  --bg-header: rgba(9, 9, 11, 0.86);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --text-primary: #F4F4F6;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --accent-primary: #F4F4F6;
+  --accent-primary-fg: #09090B;
+  --accent-muted: #93A2EC;
+  --accent-muted-soft: rgba(147, 162, 236, 0.14);
+  --status-mastered: #34D399;
+  --status-mastered-soft: rgba(52, 211, 153, 0.13);
+  --status-learning: #FBBF24;
+  --status-learning-soft: rgba(251, 191, 36, 0.13);
+  --status-new: #3F3F46;
+  --status-bookmark: #FBBF24;
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.13);
+  --scrim: rgba(0, 0, 0, 0.65);
+  color-scheme: dark;
+}
 
-  .font-mono {
-    font-family: var(--font-mono);
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Focus rings */
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent-muted);
+  outline-offset: 2px;
+}
+
+/* Tabular numerals for aligned counts */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe area helper for bottom navigation and sheets */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Compositor-only transitions for sheets and reveals */
+@keyframes pvcFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pvcSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pvc-fade-in {
+  animation: pvcFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pvc-sheet-up {
+  animation: pvcSheetUp 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .pvc-fade-in,
+  .pvc-sheet-up {
+    animation: none;
+    transition: none;
   }
 }

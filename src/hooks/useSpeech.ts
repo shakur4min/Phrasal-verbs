@@ -2,14 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 
 export function useSpeech() {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
-  const [rate, setRate] = useState<number>(1.0);
-  const [accent, setAccent] = useState<'en-US' | 'en-GB'>('en-US');
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
+  const isSupported =
+    typeof window !== 'undefined' && 'speechSynthesis' in window;
+
   useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      return;
-    }
+    if (!isSupported) return;
 
     const loadVoices = () => {
       const available = window.speechSynthesis.getVoices();
@@ -22,21 +21,22 @@ export function useSpeech() {
     window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
     return () => {
       window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
+      window.speechSynthesis.cancel();
     };
-  }, []);
+  }, [isSupported]);
 
   const stop = useCallback(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    if (isSupported) {
       window.speechSynthesis.cancel();
     }
     setSpeakingId(null);
-  }, []);
+  }, [isSupported]);
 
   const speak = useCallback(
-    (text: string, id: string, customRate?: number) => {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-        return;
-      }
+    (text: string, id: string) => {
+      if (!isSupported) return;
+      const clean = text.trim();
+      if (!clean) return;
 
       if (speakingId === id) {
         stop();
@@ -45,37 +45,39 @@ export function useSpeech() {
 
       window.speechSynthesis.cancel();
 
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = accent;
-      utterance.rate = customRate ?? rate;
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.96;
 
-      const preferredVoice =
-        voices.find((v) => v.lang.replace('_', '-') === accent && v.localService) ||
-        voices.find((v) => v.lang.replace('_', '-').startsWith(accent)) ||
-        voices.find((v) => v.lang.startsWith('en'));
+      const available =
+        voices.length > 0 ? voices : window.speechSynthesis.getVoices();
+      const usVoice =
+        available.find(
+          (v) => v.lang.replace('_', '-') === 'en-US' && v.localService
+        ) ||
+        available.find((v) => v.lang.replace('_', '-').startsWith('en-US')) ||
+        available.find((v) => v.lang.startsWith('en'));
 
-      if (preferredVoice) {
-        utterance.voice = preferredVoice;
+      if (usVoice) {
+        utterance.voice = usVoice;
       }
 
       utterance.onstart = () => setSpeakingId(id);
-      utterance.onend = () => setSpeakingId((prev) => (prev === id ? null : prev));
-      utterance.onerror = () => setSpeakingId((prev) => (prev === id ? null : prev));
+      utterance.onend = () =>
+        setSpeakingId((prev) => (prev === id ? null : prev));
+      utterance.onerror = () =>
+        setSpeakingId((prev) => (prev === id ? null : prev));
 
       setSpeakingId(id);
       window.speechSynthesis.speak(utterance);
     },
-    [accent, rate, speakingId, stop, voices]
+    [isSupported, speakingId, stop, voices]
   );
 
   return {
     speak,
     stop,
     speakingId,
-    rate,
-    setRate,
-    accent,
-    setAccent,
-    isSupported: typeof window !== 'undefined' && 'speechSynthesis' in window,
+    isSupported,
   };
 }
